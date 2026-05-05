@@ -1,0 +1,32 @@
+﻿@model gymblog1.Models.Post
+
+@{
+    ViewBag.Title = "Obriši Post";
+}
+
+<div style="max-width: 600px; margin: 0 auto; text-align: center;">
+    <h2 style="color: #ff4444; font-weight: 800; margin-bottom: 10px;">OBRIŠI POST</h2>
+    <p style="color: #aaa; margin-bottom: 30px;">Da li si siguran da želiš da obrišeš ovaj post?</p>
+
+    <div style="background: #1a1a1a; border-radius: 12px; padding: 25px; border: 1px solid #333; margin-bottom: 25px; text-align: left;">
+        @if (!string.IsNullOrEmpty(Model.ImagePath))
+        {
+            <img src="@Url.Content(Model.ImagePath)" style="width: 100%; max-height: 200px; object-fit: cover; border-radius: 8px; margin-bottom: 15px;" />
+        }
+        <h3 style="color: #d4ff00; margin-top: 0;">@Model.Title</h3>
+        <p style="color: #ccc;">@Model.Content.Substring(0, Math.Min(Model.Content.Length, 150))...</p>
+        <p style="color: #555; font-size: 0.8em;">Objavljeno: @Model.CreatedAt.ToString("dd.MM.yyyy")</p>
+    </div>
+
+    @using (Html.BeginForm("Delete", "Post1", FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+        @Html.Hidden("id", Model.Id)
+        <div style="display: flex; gap: 10px; justify-content: center;">
+            <button type="submit" style="background: #ff4444; color: white; font-weight: 800; padding: 10px 30px; border: none; border-radius: 8px; cursor: pointer;">
+                DA, OBRIŠI
+            </button>
+            @Html.ActionLink("Otkaži", "Index", null, new { style = "background: transparent; border: 1px solid #333; color: #aaa; padding: 10px 30px; border-radius: 8px; text-decoration: none; font-weight: bold;" })
+        </div>
+    }
+</div>

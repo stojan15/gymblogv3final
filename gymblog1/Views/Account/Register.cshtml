@@ -1,0 +1,49 @@
+﻿@model gymblog1.Models.RegisterViewModel
+@{
+    ViewBag.Title = "Registracija";
+}
+
+<div style="min-height: 80vh; display: flex; align-items: center; justify-content: center;">
+    <div style="width: 100%; max-width: 420px; background: #1a1a1a; border-radius: 16px; padding: 40px; border-top: 4px solid #d4ff00; box-shadow: 0 20px 60px rgba(0,0,0,0.5);">
+
+        <h2 style="color: #d4ff00; text-align: center; margin-bottom: 8px; font-weight: 800;">REGISTRACIJA</h2>
+        <p style="color: #666; text-align: center; margin-bottom: 30px; font-size: 0.9em;">Kreiraj nalog i počni da treniraj!</p>
+
+        @Html.ValidationSummary(true, "", new { style = "color: #ff4444; font-size: 0.85em; margin-bottom: 15px;" })
+
+        @using (Html.BeginForm("Register", "Account", FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+
+            <div style="margin-bottom: 20px;">
+                <label style="color: #aaa; font-size: 0.85em; display: block; margin-bottom: 6px;">EMAIL</label>
+                @Html.TextBoxFor(m => m.Email, new { @class = "form-control", style = "background: #111; border: 1px solid #333; color: white; border-radius: 8px; padding: 10px 14px;", placeholder = "tvoj@email.com" })
+                @Html.ValidationMessageFor(m => m.Email, "", new { style = "color: #ff4444; font-size: 0.8em;" })
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <label style="color: #aaa; font-size: 0.85em; display: block; margin-bottom: 6px;">LOZINKA</label>
+                @Html.PasswordFor(m => m.Password, new { @class = "form-control", style = "background: #111; border: 1px solid #333; color: white; border-radius: 8px; padding: 10px 14px;", placeholder = "min. 6 karaktera" })
+                @Html.ValidationMessageFor(m => m.Password, "", new { style = "color: #ff4444; font-size: 0.8em;" })
+            </div>
+
+            <div style="margin-bottom: 25px;">
+                <label style="color: #aaa; font-size: 0.85em; display: block; margin-bottom: 6px;">POTVRDI LOZINKU</label>
+                @Html.PasswordFor(m => m.ConfirmPassword, new { @class = "form-control", style = "background: #111; border: 1px solid #333; color: white; border-radius: 8px; padding: 10px 14px;", placeholder = "••••••••" })
+                @Html.ValidationMessageFor(m => m.ConfirmPassword, "", new { style = "color: #ff4444; font-size: 0.8em;" })
+            </div>
+
+            <button type="submit" style="width: 100%; background: #d4ff00; color: black; font-weight: 800; padding: 12px; border: none; border-radius: 8px; font-size: 1em; cursor: pointer; letter-spacing: 1px;">
+                REGISTRUJ SE
+            </button>
+
+            <p style="text-align: center; color: #666; margin-top: 20px; font-size: 0.85em;">
+                Već imaš nalog? <a href="@Url.Action("Login", "Account")" style="color: #d4ff00;">Prijavi se</a>
+            </p>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}

@@ -1,0 +1,132 @@
+﻿@model IEnumerable<gymblog1.Models.Post>
+
+@{
+    ViewBag.Title = "Početna";
+}
+
+<div class="search-section" style="margin-bottom: 25px;">
+    @using (Html.BeginForm("Index", "Post1", FormMethod.Get, new { style = "display: flex; gap: 10px; flex-wrap: wrap;" }))
+    {
+        <input type="text" name="search" placeholder="Pretraži (npr. Bench, Squat...)" style="flex: 1; background: #1a1a1a; border: 1px solid #333; color: white; border-radius: 8px; padding: 8px 14px;" />
+        <select name="sort" style="background: #1a1a1a; border: 1px solid #333; color: white; border-radius: 8px; padding: 8px 14px;">
+            <option value="">Sortiraj po datumu</option>
+            <option value="likes">Najviše lajkova</option>
+        </select>
+        <button type="submit" style="background: #d4ff00; color: black; font-weight: bold; border: none; border-radius: 8px; padding: 8px 20px; cursor: pointer;">OK</button>
+    }
+</div>
+
+<div style="display: flex; gap: 20px; align-items: flex-start; width: 100%; margin-bottom: 30px; flex-wrap: wrap;">
+
+    <!-- LEVA STRANA: Plan treninga -->
+    <div style="flex: 2; min-width: 280px; background: #111; border: 1px solid #333; border-radius: 15px; padding: 20px;">
+        <h3 style="color: #d4ff00; font-weight: bold; border-bottom: 2px solid #d4ff00; padding-bottom: 10px;">
+            DANAŠNJI PLAN TRENINGA
+        </h3>
+        <div style="margin-top: 20px; color: white;">
+            <p style="font-size: 1.1rem;">💪 <strong>Fokus:</strong> Upper Body (Snaga)</p>
+            <p>🍳 <strong>Sledeći obrok:</strong> Jaja i ovsene (Doručak)</p>
+            <div style="background: #1a1a1a; padding: 15px; border-radius: 10px; margin-top: 20px; border-left: 5px solid #d4ff00;">
+                <p style="margin: 0; color: #aaa; font-style: italic;">"Moraš uneti onih 180g proteina danas da bi mišići rasli!"</p>
+            </div>
+            @if (Request.IsAuthenticated)
+            {
+                <a href="@Url.Action("Create", "Post1")" style="display: inline-block; margin-top: 20px; background: #d4ff00; color: black; font-weight: bold; padding: 8px 20px; border-radius: 8px; text-decoration: none;">+ Novi Post</a>
+            }
+        </div>
+    </div>
+
+    <!-- DESNA STRANA: Dnevni Status -->
+    <div style="flex: 1; min-width: 280px; background: #1a1a1a; border-radius: 15px; padding: 20px; border: 1px solid #333; position: sticky; top: 20px;">
+        <h3 style="color: #d4ff00; text-align: center; margin-top: 0;">DNEVNI STATUS</h3>
+        <hr style="border-color: #333;" />
+
+        @if (ViewBag.TodayMacros != null)
+        {
+            var m = (gymblog1.Models.MacroTracker)ViewBag.TodayMacros;
+            int proteinPct = Math.Min((int)((m.Protein / 180.0) * 100), 100);
+            int carbsPct = Math.Min((int)((m.Carbs / 250.0) * 100), 100);
+            int calPct = Math.Min((int)((m.Calories / 2500.0) * 100), 100);
+
+            <p style="color: #888; margin-bottom: 4px;">Kalorije:</p>
+            <h4 style="color: white; font-weight: bold; margin-top: 0;">@m.Calories / 2500 kcal</h4>
+            <div style="width: 100%; background: #333; height: 12px; border-radius: 6px; margin-bottom: 20px;">
+                <div style="width: @(calPct)%; background: #ff6b35; height: 100%; border-radius: 6px;"></div>
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <div style="display: flex; justify-content: space-between; color: white; font-size: 0.9rem;">
+                    <span>Proteini:</span>
+                    <span style="color: #d4ff00;">@m.Protein g / 180g</span>
+                </div>
+                <div style="width: 100%; background: #333; height: 12px; border-radius: 6px; margin-top: 5px;">
+                    <div style="width: @(proteinPct)%; background: #d4ff00; height: 100%; border-radius: 6px;"></div>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <div style="display: flex; justify-content: space-between; color: white; font-size: 0.9rem;">
+                    <span>Ugljeni hidrati:</span>
+                    <span style="color: #00e5ff;">@m.Carbs g / 250g</span>
+                </div>
+                <div style="width: 100%; background: #333; height: 12px; border-radius: 6px; margin-top: 5px;">
+                    <div style="width: @(carbsPct)%; background: #00e5ff; height: 100%; border-radius: 6px;"></div>
+                </div>
+            </div>
+
+            <p style="color: #555; font-size: 0.75rem; text-align: center; margin-top: 15px;">
+                Zadnji unos: @m.Date.ToString("dd.MM.yyyy HH:mm")
+            </p>
+        }
+        else
+        {
+            <p style="color: #888; text-align: center;">
+                Nema unesenih makrosa.<br />
+                <a href="@Url.Action("Stats", "Post1")" style="color: #d4ff00;">Unesi ovde</a>
+            </p>
+        }
+    </div>
+
+</div>
+
+<!-- LISTA POSTOVA -->
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px;">
+    @if (!Model.Any())
+    {
+        <div style="grid-column: 1/-1; background: #1a1a1a; border: 1px dashed #333; border-radius: 12px; padding: 40px; text-align: center; color: #666;">
+            <p style="margin: 0;">
+                Trenutno nema objavljenih treninga.
+                @if (Request.IsAuthenticated)
+                {
+                    <a href="@Url.Action("Create", "Post1")" style="color: #d4ff00;">Budi prvi, objavi nešto!</a>
+                }
+            </p>
+        </div>
+    }
+    else
+    {
+        foreach (var item in Model)
+        {
+            <div style="background: #1a1a1a; border-radius: 12px; border: 1px solid #333; overflow: hidden; transition: 0.3s; display: flex; flex-direction: column;">
+                @if (!string.IsNullOrEmpty(item.ImagePath))
+                {
+                    <img src="@Url.Content(item.ImagePath)" alt="Gym Image" style="width: 100%; height: 200px; object-fit: cover;" />
+                }
+                <div style="padding: 20px; flex: 1; display: flex; flex-direction: column;">
+                    <h2 style="color: #d4ff00; font-size: 1.1rem; margin-top: 0;">@item.Title</h2>
+                    <p style="color: #ccc; font-size: 0.9em; flex: 1;">@item.Content.Substring(0, Math.Min(item.Content.Length, 100))...</p>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 15px; gap: 8px; flex-wrap: wrap;">
+                        <span style="color: #d4ff00; font-weight: bold;">❤️ @(item.Likes?.Count ?? 0)</span>
+                        @if (Request.IsAuthenticated)
+                        {
+                            @Html.ActionLink("♥ Lajkuj", "Like", new { id = item.Id }, new { style = "background: transparent; border: 1px solid #d4ff00; color: #d4ff00; padding: 6px 14px; border-radius: 6px; font-weight: bold; text-decoration: none; font-size: 0.85em;" })
+                            @Html.ActionLink("Pročitaj više", "Details", new { id = item.Id }, new { style = "background: #d4ff00; color: black; padding: 6px 14px; border-radius: 6px; font-weight: bold; text-decoration: none; font-size: 0.85em;" })
+                            @Html.ActionLink("Izmeni", "Edit", new { id = item.Id }, new { style = "background: transparent; border: 1px solid #aaa; color: #aaa; padding: 6px 14px; border-radius: 6px; font-weight: bold; text-decoration: none; font-size: 0.85em;" })
+                            @Html.ActionLink("Obriši", "Delete", new { id = item.Id }, new { style = "background: transparent; border: 1px solid #ff4444; color: #ff4444; padding: 6px 14px; border-radius: 6px; font-weight: bold; text-decoration: none; font-size: 0.85em;" })
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    }
+</div>
